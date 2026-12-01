@@ -4,3 +4,5 @@ db.sqlite3
 .env
 staticfiles/
 .pytest_cache/
+.venv/
+.seeded

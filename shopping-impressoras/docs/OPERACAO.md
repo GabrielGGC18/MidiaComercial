@@ -1,6 +1,7 @@
 # Operação
 
 ## Desenvolvimento
+O jeito mais rápido é `./run.sh` (Linux/macOS) ou `run.bat` (Windows). Veja o README. Passo a passo manual:
 ```bash
 pip install -r requirements-dev.txt
 python manage.py migrate

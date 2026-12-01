@@ -4,20 +4,36 @@ Loja virtual, painel administrativo e assistente de IA para o Shopping das Impre
 
 > ⚠️ Enquanto o fornecedor não homologar uma interface, o projeto roda com o `MockAdapter`, que usa **dados simulados**. O painel mostra um aviso permanente enquanto estiver nesse modo.
 
-## Rodar localmente (SQLite, sem Docker)
+## Rodar localmente (um comando)
+
+Pré-requisitos: [Git](https://git-scm.com/downloads) e [Python 3.11+](https://www.python.org/downloads/). No Windows, marque **"Add Python to PATH"** na instalação.
 
 ```bash
-pip install -r requirements-dev.txt
-python manage.py migrate
-python manage.py seed_demo        # categorias, planos de aluguel, usuários DEV e dados simulados
-python manage.py runserver
+git clone -b ccr-0702609d-6coo2d https://github.com/GabrielGGC18/MidiaComercial.git
+cd MidiaComercial/shopping-impressoras
+./run.sh          # Linux/macOS
+run.bat           # Windows (ou dê dois cliques em run.bat)
 ```
+
+Na primeira vez, o script:
+1. cria um ambiente virtual `.venv`;
+2. instala as dependências;
+3. copia `.env.example.local` para `.env` (SQLite, agente offline, dados simulados);
+4. cria o banco e os dados de demonstração.
+
+Nas próximas vezes, ele só sobe o servidor.
 
 - Loja: http://localhost:8000 — tela de apresentação → **Linha de produtos** / **Aluguel**
 - Painel: http://localhost:8000/painel — `admin/admin123` (tudo) ou `atendente/atendente123` (perfil restrito). **Só para desenvolvimento.**
-- Testes: `pytest` (62) · Avaliação do agente: `python manage.py avaliar_agente`
+- Outra porta: `./run.sh 8080`
+- Testes: `.venv/bin/pytest` (Windows: `.venv\Scripts\pytest`) · Avaliação do agente: `python manage.py avaliar_agente`
+- Recomeçar do zero: apague `db.sqlite3` e `.seeded` e rode o script de novo.
 
-Com Docker (PostgreSQL + Redis + Celery): `cp .env.example .env && docker compose up --build`.
+### Rodar no navegador (GitHub Codespaces, sem instalar nada)
+No GitHub, abra a branch `ccr-0702609d-6coo2d` e clique em **Code → Codespaces → ⋯ → New with options**. Em *Dev container configuration*, escolha **Shopping das Impressoras**. O servidor sobe sozinho e a loja abre numa aba nova.
+
+### Completo com PostgreSQL, Redis e Celery (Docker)
+`cp .env.example .env && docker compose up --build`
 
 📚 **Documentação completa: [docs/README.md](docs/README.md)**
 
