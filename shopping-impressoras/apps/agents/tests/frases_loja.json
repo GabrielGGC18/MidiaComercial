@@ -1,0 +1,23 @@
+[
+  {"texto": "Como foram as vendas nos últimos 7 dias?", "esperado": {"ferramenta": "relatorio_vendas", "dias": 7}},
+  {"texto": "quanto faturamos esse mês", "esperado": {"ferramenta": "relatorio_vendas", "dias": 30}},
+  {"texto": "faturamento de hoje", "esperado": {"ferramenta": "relatorio_vendas", "dias": 1}},
+  {"texto": "Quais os mais vendidos do trimestre?", "esperado": {"ferramenta": "mais_vendidos", "dias": 90}},
+  {"texto": "ranking de produtos da semana", "esperado": {"ferramenta": "mais_vendidos", "dias": 7}},
+  {"texto": "Tem toner 58A?", "esperado": {"ferramenta": "buscar_estoque", "busca": "toner 58a"}},
+  {"texto": "quantas L3250 temos no estoque", "esperado": {"ferramenta": "buscar_estoque", "busca": "l3250"}},
+  {"texto": "preço do papel A4", "esperado": {"ferramenta": "buscar_estoque", "busca": "papel a4"}},
+  {"texto": "Quais produtos estão acabando?", "esperado": {"ferramenta": "estoque_baixo"}},
+  {"texto": "o que preciso repor?", "esperado": {"ferramenta": "estoque_baixo"}},
+  {"texto": "Há pedidos pendentes?", "esperado": {"ferramenta": "situacao_pedidos"}},
+  {"texto": "como está o pedido SI1A2B3C4D", "esperado": {"ferramenta": "situacao_pedidos", "numero": "SI1A2B3C4D"}},
+  {"texto": "confirmar SI1A2B3C4D com venda V000123", "esperado": {"ferramenta": "propor_confirmar_pedido", "numero": "SI1A2B3C4D", "ref_erp": "V000123"}},
+  {"texto": "cancela o pedido si0000aaaa", "esperado": {"ferramenta": "propor_cancelar_pedido", "numero": "SI0000AAAA"}},
+  {"texto": "quais os planos de aluguel?", "esperado": {"ferramenta": "planos_aluguel"}},
+  {"texto": "quantos interessados em aluguel temos", "esperado": {"ferramenta": "propostas_aluguel"}},
+  {"texto": "Status da integração com o SisPrinter", "esperado": {"ferramenta": "status_integracao"}},
+  {"texto": "pode sincronizar agora?", "esperado": {"ferramenta": "propor_sincronizacao"}},
+  {"texto": "me manda uma planilha de vendas dos últimos 15 dias", "esperado": {"ferramenta": "link_relatorio", "formato": "xlsx", "dias": 15}},
+  {"texto": "exportar csv do mês", "esperado": {"ferramenta": "link_relatorio", "formato": "csv", "dias": 30}},
+  {"texto": "bom dia!", "esperado": {"ferramenta": null}}
+]

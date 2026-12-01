@@ -70,11 +70,28 @@
     const log = $("[data-log]", agent), form = $("[data-form]", agent), input = $("input[name=message]", form);
     const csrf = $("input[name=csrfmiddlewaretoken]", form).value;
     const avatar = $(".bot-avatar", agent).outerHTML;
-    const add = (role, html, tools) => {
+    const card = (p) => `<div class="proposal ${p.status}" data-proposal="${p.id}"><div class="row spread"><strong>${esc(p.resumo)}</strong><span class="badge b-pending" data-pstatus>${esc(p.status_label)}</span></div>`
+      + (p.motivos && p.motivos.length ? `<div class="tiny muted">${p.motivos.map(esc).join(" · ")}</div>` : "")
+      + `<div class="row" data-pactions><button class="btn btn-sm btn-primary" data-decide="confirmar">Confirmar</button><button class="btn btn-sm btn-ghost" data-decide="rejeitar">Descartar</button></div></div>`;
+    const add = (role, html, tools, props) => {
       const d = document.createElement("div"); d.className = `msg ${role}`;
-      d.innerHTML = (role === "assistant" ? avatar : "") + `<div><div class="bubble">${html}</div>${tools && tools.length ? `<div class="tools">${tools.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
+      d.innerHTML = (role === "assistant" ? avatar : "") + `<div><div class="bubble">${html}</div>${(props || []).map(card).join("")}${tools && tools.length ? `<div class="tools">${tools.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div>`;
       log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
     };
+    // Confirmar/descartar propostas sem recarregar (formulários continuam funcionando sem JS)
+    log.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-pactions] button"); if (!btn) return;
+      e.preventDefault();
+      const box = btn.closest("[data-proposal]");
+      const action = btn.dataset.decide || (btn.closest("form").action.includes("confirmar") ? "confirmar" : "rejeitar");
+      const url = agent.dataset.decide.replace("/0/", `/${box.dataset.proposal}/`).replace("ACAO", action);
+      const r = await fetch(url, { method: "POST", headers: { "X-CSRFToken": csrf, "X-Requested-With": "fetch" } });
+      const data = await r.json();
+      if (!r.ok) { alert(data.error || "Não foi possível."); return; }
+      box.className = `proposal ${data.status}`; const st = $("[data-pstatus]", box); st.textContent = data.status_label; st.className = `badge ${data.status === "confirmada" ? "b-success" : "b-unknown"}`;
+      drop($("[data-pactions]", box));
+      if (data.resultado) box.insertAdjacentHTML("beforeend", `<div class="tiny">${esc(data.resultado)}</div>`);
+    });
     log.scrollTop = log.scrollHeight;
     const send = async (text) => {
       if (!text.trim()) return;
@@ -85,7 +102,7 @@
         const r = await fetch(agent.dataset.url, { method: "POST", body, headers: { "X-CSRFToken": csrf } });
         const data = await r.json(); drop(wait);
         if (!r.ok) throw new Error(data.error || "Erro");
-        agent.dataset.conversation = data.conversation; add("assistant", md(data.answer), data.tools);
+        agent.dataset.conversation = data.conversation; add("assistant", md(data.answer), data.steps, data.proposals);
       } catch (err) { drop(wait); add("assistant", "Não consegui responder agora. Tente novamente."); }
       input.disabled = false; input.focus();
     };

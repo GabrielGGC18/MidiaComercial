@@ -15,9 +15,11 @@ python manage.py runserver
 
 - Loja: http://localhost:8000 — tela de apresentação → **Linha de produtos** / **Aluguel**
 - Painel: http://localhost:8000/painel — `admin/admin123` (tudo) ou `atendente/atendente123` (perfil restrito). **Só para desenvolvimento.**
-- Testes: `pytest`
+- Testes: `pytest` (62) · Avaliação do agente: `python manage.py avaliar_agente`
 
 Com Docker (PostgreSQL + Redis + Celery): `cp .env.example .env && docker compose up --build`.
+
+📚 **Documentação completa: [docs/README.md](docs/README.md)**
 
 ## O que já existe
 
@@ -26,7 +28,7 @@ Com Docker (PostgreSQL + Redis + Celery): `cp .env.example .env && docker compos
 | Loja | Apresentação animada, catálogo com busca e filtros, página do produto, carrinho, checkout com reserva de estoque, acompanhamento do pedido e página de aluguel com captação de propostas |
 | Painel | Indicadores e gráfico, pedidos (confirmar, cancelar e conciliar com o ERP), estoque (físico, reservado e disponível), vendas com exportação CSV/XLSX, produtos (somente campos da loja), propostas de aluguel e saúde da integração |
 | Integração | Contrato `ERPAdapter`, adapters `mock`, `api`, `firebird` e `csv`, schemas Pydantic, sincronização idempotente, checkpoints, lock contra execução concorrente, ingestão de lotes do conector local (token, idempotência, limite de tamanho, rate limit) |
-| Agente IA | Ferramentas que chamam serviços do Django (nunca SQL livre), filtradas pelas permissões do usuário. Provedor `offline` determinístico ou `anthropic` (Claude com tool use). Conversas auditadas |
+| Agente IA | Mesma estrutura do agente do MidiaComercial: orquestrador, ferramentas por papel com JSON Schema, provedores `offline` e `claude` com fallback, mascaramento de dados pessoais, propostas que uma pessoa confirma, auditoria e avaliação (21/21). Ver [docs/AGENTE.md](docs/AGENTE.md) |
 
 ## Arquitetura
 
@@ -38,7 +40,7 @@ apps/
   orders/        Order, OrderItem, checkout/confirmação/cancelamento
   integrations/  modelos de execução + sisprinter/{interface,schemas,mapper,adapters,services}
   dashboard/     painel + API admin + indicadores
-  agents/        ferramentas, provedores e conversas do assistente
+  agents/        orquestrador, ferramentas, provedores, propostas e auditoria do agente
   storefront/    loja virtual
 ```
 

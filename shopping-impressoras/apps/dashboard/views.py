@@ -212,30 +212,63 @@ def integration_sync(request):
 
 @staff_required
 def agent(request):
-    from apps.agents.models import AgentConversation
+    from apps.agents.models import PropostaAgente, SessaoAgente
+    from apps.agents.papeis import papel_do_usuario
 
-    conv = AgentConversation.objects.filter(user=request.user).order_by("-created_at").first()
-    if request.GET.get("nova"):
-        conv = None
+    sessao = None if request.GET.get("nova") else SessaoAgente.objects.filter(usuario=request.user).first()
+    hist = sessao.historico if sessao else []
+    ids = [i for m in hist for i in m.get("propostas", [])]
+    props = {p.id: p for p in PropostaAgente.objects.filter(id__in=ids)}
+    for m in hist:
+        m["props"] = [props[i] for i in m.get("propostas", []) if i in props]
     return render(request, "panel/agent.html", {
-        "conversation": conv, "history": conv.messages.all() if conv else [],
+        "sessao": sessao, "history": hist, "papel": papel_do_usuario(request.user) or "sem papel",
+        "pendentes": PropostaAgente.objects.filter(status="pendente", criado_por=request.user)[:10],
         "suggestions": ["Como foram as vendas nos últimos 7 dias?", "Quais produtos estão acabando?",
                         "Tem toner 58A?", "Quais os mais vendidos do mês?", "Há pedidos pendentes?",
-                        "Status da integração com o SisPrinter"],
+                        "Quais os planos de aluguel?", "Status da integração com o SisPrinter"],
     })
+
+
+def _proposta_json(p):
+    return {"id": p.id, "tipo": p.get_tipo_display(), "resumo": p.resumo, "status": p.status,
+            "status_label": p.get_status_display(), "motivos": p.motivos, "resultado": p.resultado}
 
 
 @staff_required
 @require_POST
 def agent_ask(request):
-    from apps.agents.service import ask
+    from apps.agents.orquestrador import SessaoInvalida, processar
 
-    text = request.POST.get("message", "").strip()[:1000]
-    if not text:
+    texto = request.POST.get("message", "").strip()[:1000]
+    if not texto:
         return JsonResponse({"error": "Mensagem vazia"}, status=400)
-    msg = ask(request.user, text, request.POST.get("conversation") or None)
-    return JsonResponse({"answer": msg.content, "conversation": msg.conversation_id,
-                         "tools": [c["tool"] for c in msg.tool_calls]})
+    try:
+        r = processar(usuario=request.user, texto=texto, sessao_id=request.POST.get("conversation") or None)
+    except SessaoInvalida as exc:
+        return JsonResponse({"error": str(exc)}, status=404)
+    return JsonResponse({"answer": r["resposta"], "conversation": r["sessao_id"], "provider": r["provedor"],
+                         "steps": r["passos"], "proposals": [_proposta_json(p) for p in r["propostas"]]})
+
+
+@staff_required
+@require_POST
+def agent_decide(request, pk, action):
+    from apps.agents.models import PropostaAgente
+    from apps.agents.services import PropostaErro, confirmar, rejeitar
+
+    p = get_object_or_404(PropostaAgente, pk=pk)
+    try:
+        p = confirmar(usuario=request.user, proposta=p) if action == "confirmar" else rejeitar(usuario=request.user, proposta=p)
+    except PropostaErro as exc:
+        if request.headers.get("x-requested-with") == "fetch":
+            return JsonResponse({"error": str(exc)}, status=400)
+        messages.error(request, str(exc))
+        return redirect("panel:agent")
+    if request.headers.get("x-requested-with") == "fetch":
+        return JsonResponse(_proposta_json(p))
+    messages.success(request, f"Proposta {p.get_status_display().lower()}.")
+    return redirect("panel:agent")
 
 
 @staff_required

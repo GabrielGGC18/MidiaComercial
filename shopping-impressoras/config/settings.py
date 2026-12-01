@@ -139,11 +139,17 @@ STORE = {
     "WHATSAPP": env("STORE_WHATSAPP", ""),
 }
 
-# Agente de IA: "offline" (determinístico, sem chave) ou "anthropic".
+# Agente de IA (docs/AGENTE.md): "offline" (determinístico, sem chave) ou "claude".
 AGENT = {
     "PROVIDER": env("AGENT_PROVIDER", "offline"),
     "ANTHROPIC_API_KEY": env("ANTHROPIC_API_KEY"),
-    "MODEL": env("AGENT_MODEL", "claude-sonnet-5-5"),
+    "MODEL": env("AGENT_MODEL", "claude-haiku-5-5"),
+    "TIMEOUT": float(env("AGENT_TIMEOUT", "20")),
+    "MAX_STEPS": int(env("AGENT_MAX_STEPS", "6")),
+    "MAX_TOKENS": int(env("AGENT_MAX_TOKENS", "1024")),
+    "HISTORY": int(env("AGENT_HISTORY", "6")),  # falas enviadas ao LLM
+    "HISTORY_STORED": int(env("AGENT_HISTORY_STORED", "60")),  # falas guardadas para a tela
+    "RETENTION_DAYS": int(env("AGENT_RETENTION_DAYS", "90")),
 }
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://localhost:6379/0")

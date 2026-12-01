@@ -1,7 +1,6 @@
 import pytest
 from django.contrib.auth.models import User
 
-from apps.agents.providers import offline_answer
 from apps.catalog.models import Product
 
 pytestmark = pytest.mark.django_db
@@ -38,10 +37,3 @@ def test_public_api_hides_cost(client, synced):
     assert data["count"] == 22 and "cost" not in data["results"][0]
 
 
-def test_agent_offline_and_permissions(synced):
-    adm = User.objects.create_superuser("a", "", "x")
-    text, calls = offline_answer("Como foram as vendas nos últimos 7 dias?", adm)
-    assert "faturamento" in text and calls[0]["tool"] == "get_sales_report"
-    nobody = User.objects.create_user("b", password="x", is_staff=True)
-    text, _ = offline_answer("faturamento do mês", nobody)
-    assert "permissão" in text

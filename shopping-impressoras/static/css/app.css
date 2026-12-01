@@ -407,3 +407,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 @media (max-width: 1080px) { .plans { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .paths { grid-template-columns: 1fr; } .intro .intro-top { padding-top: 2.5rem; } }
 @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; } .intro-title em { animation: none; } }
+
+/* Propostas do agente (ação que uma pessoa confirma) */
+.proposal { margin-top: .5rem; padding: .8rem 1rem; border: 1.5px dashed var(--brand); border-radius: 12px; background: var(--brand-50); display: grid; gap: .45rem; font-size: .88rem; max-width: 560px; }
+.proposal.confirmada { border-style: solid; border-color: var(--ok); background: var(--ok-50); }
+.proposal.rejeitada, .proposal.falhou { border-color: var(--line-strong); background: var(--muted-50); opacity: .8; }
+.proposal form { display: inline; }

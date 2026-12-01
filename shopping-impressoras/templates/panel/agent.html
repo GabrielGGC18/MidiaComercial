@@ -1,15 +1,17 @@
 {% extends "base/panel.html" %}{% load shop %}
 {% block ptitle %}Assistente IA{% endblock %}{% block heading %}Assistente comercial{% endblock %}
-{% block sub %}Responde com dados do painel, respeitando suas permissões. Não executa ações — só consulta.{% endblock %}
-{% block actions %}<a href="?nova=1" class="btn btn-sm">Nova conversa</a>{% endblock %}
+{% block sub %}Seu papel: <strong>{{ papel }}</strong> · consulta dados do painel e só <em>propõe</em> ações — uma pessoa confirma.{% endblock %}
+{% block actions %}{% if sessao %}<span class="badge plain">provedor {{ sessao.provedor }}{% if sessao.fallback %} (fallback){% endif %}</span>{% endif %}<a href="?nova=1" class="btn btn-sm">Nova conversa</a>{% endblock %}
 {% block content %}
-<div class="card agent" data-agent data-url="{% url 'panel:agent_ask' %}" data-conversation="{{ conversation.pk|default:'' }}">
+<div class="card agent" data-agent data-url="{% url 'panel:agent_ask' %}" data-decide="{% url 'panel:agent_decide' 0 'ACAO' %}" data-conversation="{{ sessao.pk|default:'' }}">
   <div class="agent-log" data-log aria-live="polite">
-    <div class="msg assistant"><span class="bot-avatar">{% icon "spark" 16 %}</span><div><div class="bubble">Olá! Sou o assistente do <strong>{{ STORE.NAME }}</strong>. Pergunte sobre vendas, estoque, pedidos ou a integração com o SisPrinter.</div></div></div>
-    {% for m in history %}<div class="msg {{ m.role }}">{% if m.role == "assistant" %}<span class="bot-avatar">{% icon "spark" 16 %}</span>{% endif %}<div><div class="bubble" data-md>{{ m.content }}</div>{% if m.tool_calls %}<div class="tools">{% for c in m.tool_calls %}<span>{{ c.tool }}</span>{% endfor %}</div>{% endif %}</div></div>{% endfor %}
+    <div class="msg assistant"><span class="bot-avatar">{% icon "spark" 16 %}</span><div><div class="bubble">Olá! Sou o assistente do <strong>{{ STORE.NAME }}</strong>. Pergunte sobre vendas, estoque, pedidos, aluguel ou a integração com o SisPrinter.</div></div></div>
+    {% for m in history %}<div class="msg {{ m.role }}">{% if m.role == "assistant" %}<span class="bot-avatar">{% icon "spark" 16 %}</span>{% endif %}<div><div class="bubble" data-md>{{ m.content }}</div>
+      {% for p in m.props %}{% include "panel/_proposta.html" %}{% endfor %}
+      {% if m.passos %}<div class="tools">{% for c in m.passos %}<span>{{ c }}</span>{% endfor %}</div>{% endif %}</div></div>{% endfor %}
   </div>
   <div class="agent-input">
     <div class="suggest">{% for s in suggestions %}<button type="button" data-suggest>{{ s }}</button>{% endfor %}</div>
-    <form data-form>{% csrf_token %}<label class="sr-only" for="ask">Pergunta</label><input id="ask" name="message" placeholder="Ex.: quanto vendemos nesta semana?" autocomplete="off" maxlength="1000" required><button class="btn btn-primary">Enviar {% icon "arrow" 16 %}</button></form>
+    <form data-form>{% csrf_token %}<label class="sr-only" for="ask">Pergunta</label><input id="ask" name="message" placeholder="Ex.: confirmar SI1A2B3C4D com venda V000123" autocomplete="off" maxlength="1000" required><button class="btn btn-primary">Enviar {% icon "arrow" 16 %}</button></form>
   </div>
 </div>{% endblock %}

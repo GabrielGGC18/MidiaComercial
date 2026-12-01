@@ -134,14 +134,20 @@ class DashboardView(APIView):
 
 
 class AgentAskView(APIView):
+    """POST {message, conversation?} → resposta do orquestrador do agente (docs/AGENTE.md)."""
+
     permission_classes = [IsStaffNotConnector]
 
     def post(self, request):
-        from apps.agents.service import ask
+        from apps.agents.orquestrador import SessaoInvalida, processar
 
         text = (request.data.get("message") or "").strip()[:1000]
         if not text:
             return Response({"detail": "Mensagem vazia."}, status=400)
-        msg = ask(request.user, text, request.data.get("conversation"))
-        return Response({"answer": msg.content, "conversation": msg.conversation_id,
-                         "tools": [c["tool"] for c in msg.tool_calls]})
+        try:
+            r = processar(usuario=request.user, texto=text, sessao_id=request.data.get("conversation"))
+        except SessaoInvalida as exc:
+            return Response({"detail": str(exc)}, status=404)
+        return Response({"answer": r["resposta"], "conversation": r["sessao_id"], "provider": r["provedor"],
+                         "steps": r["passos"],
+                         "proposals": [{"id": p.id, "tipo": p.tipo, "resumo": p.resumo, "status": p.status} for p in r["propostas"]]})

@@ -20,5 +20,6 @@ urlpatterns = [
     path("integracao/sincronizar/", views.integration_sync, name="integration_sync"),
     path("assistente/", views.agent, name="agent"),
     path("assistente/perguntar/", views.agent_ask, name="agent_ask"),
+    path("assistente/proposta/<int:pk>/<str:action>/", views.agent_decide, name="agent_decide"),
     path("relatorios/vendas.<str:fmt>", views.report_sales, name="report_sales"),
 ]
