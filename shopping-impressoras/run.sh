@@ -13,7 +13,18 @@ fi
 echo ">> Instalando dependências"
 pip install -q --upgrade pip
 pip install -q -r requirements-local.txt
-[ -f .env ] || cp .env.example.local .env
+if [ ! -f .env ]; then
+  if [ -f .env.example.local ]; then cp .env.example.local .env; else
+    cat > .env <<'ENV'
+DJANGO_DEBUG=true
+DJANGO_ALLOWED_HOSTS=*
+DJANGO_CSRF_TRUSTED_ORIGINS=https://*.app.github.dev,http://localhost:8000
+SISPRINTER_ADAPTER=mock
+CELERY_TASK_ALWAYS_EAGER=true
+AGENT_PROVIDER=offline
+ENV
+  fi
+fi
 set -a; . ./.env; set +a
 python manage.py migrate -v0
 if [ ! -f .seeded ]; then

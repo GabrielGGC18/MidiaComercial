@@ -13,7 +13,7 @@ call .venv\Scripts\activate.bat
 echo ^>^> Instalando dependencias
 python -m pip install -q --upgrade pip
 pip install -q -r requirements-local.txt
-if not exist .env copy .env.example.local .env >nul
+if not exist .env (if exist .env.example.local (copy .env.example.local .env >nul) else ((echo DJANGO_DEBUG=true & echo DJANGO_ALLOWED_HOSTS=* & echo DJANGO_CSRF_TRUSTED_ORIGINS=https://*.app.github.dev,http://localhost:8000 & echo SISPRINTER_ADAPTER=mock & echo CELERY_TASK_ALWAYS_EAGER=true & echo AGENT_PROVIDER=offline) > .env))
 for /f "usebackq eol=# tokens=1,* delims==" %%a in (".env") do if not "%%b"=="" set "%%a=%%b"
 python manage.py migrate -v0
 if not exist .seeded (
