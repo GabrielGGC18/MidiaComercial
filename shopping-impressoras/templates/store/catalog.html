@@ -1,0 +1,34 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}{% if current %}{{ current.name }}{% elif q %}Busca: {{ q }}{% else %}Produtos{% endif %} · {{ STORE.NAME }}{% endblock %}
+{% block content %}<div class="container layout-catalog">
+  <aside class="filters" aria-label="Filtros">
+    <div><h4>Categorias</h4>
+      <a class="opt {% if not current %}on{% endif %}" href="{% url 'store:catalog' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Todas</a>
+      {% for c in nav_categories %}<a class="opt {% if current.slug == c.slug %}on{% endif %}" href="{% url 'store:category' c.slug %}">{{ c.name }}</a>{% endfor %}
+    </div>
+    {% if brands %}<div><h4>Marca</h4>
+      <a class="opt {% if not brand %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}ordem={{ sort }}">Todas</a>
+      {% for b in brands %}<a class="opt {% if brand == b %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}marca={{ b|urlencode }}&ordem={{ sort }}">{{ b }}</a>{% endfor %}
+    </div>{% endif %}
+    <div><h4>Disponibilidade</h4><a class="opt {% if request.GET.disponivel %}on{% endif %}" href="?{% if q %}q={{ q|urlencode }}&{% endif %}{% if brand %}marca={{ brand|urlencode }}&{% endif %}{% if not request.GET.disponivel %}disponivel=1{% endif %}">Só disponíveis online</a></div>
+  </aside>
+  <section>
+    <nav class="breadcrumb"><a href="{% url 'store:home' %}">Início</a> / <span>{% if current %}{{ current.name }}{% else %}Produtos{% endif %}</span></nav>
+    <div class="toolbar">
+      <div><h1 style="font-size:1.75rem;margin:0">{% if current %}{{ current.name }}{% elif q %}Resultados para “{{ q }}”{% else %}Todos os produtos{% endif %}</h1>
+        <span class="muted small">{{ page.paginator.count }} produto{{ page.paginator.count|pluralize }}</span></div>
+      <form class="row"><label class="small muted" for="ordem">Ordenar</label>
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}{% if brand %}<input type="hidden" name="marca" value="{{ brand }}">{% endif %}
+        <select id="ordem" name="ordem" class="input" style="width:auto" onchange="this.form.submit()">
+          {% for k in sorts %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ k|capfirst|cut:"-"|default:k }}</option>{% endfor %}
+        </select></form>
+    </div>
+    {% if page.object_list %}<div class="products">{% for p in page.object_list %}{% include "store/_card.html" %}{% endfor %}</div>
+    {% else %}<div class="card empty">{% icon "search" 40 %}<h3>Nada por aqui</h3><p>Tente outro termo ou fale com a gente — talvez o item esteja só na loja física.</p></div>{% endif %}
+    {% if page.has_other_pages %}<nav class="pager">
+      {% if page.has_previous %}<a class="btn btn-sm" href="?{% if q %}q={{ q|urlencode }}&{% endif %}ordem={{ sort }}&pagina={{ page.previous_page_number }}">← Anterior</a>{% endif %}
+      <span class="small muted">Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-sm" href="?{% if q %}q={{ q|urlencode }}&{% endif %}ordem={{ sort }}&pagina={{ page.next_page_number }}">Próxima →</a>{% endif %}
+    </nav>{% endif %}
+  </section>
+</div>{% endblock %}

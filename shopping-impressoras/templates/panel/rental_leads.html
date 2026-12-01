@@ -1,0 +1,9 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}Aluguel{% endblock %}{% block heading %}Propostas de aluguel{% endblock %}{% block sub %}Interessados vindos da página de aluguel. Planos são editados no admin avançado.{% endblock %}
+{% block content %}
+<div class="chips"><a class="chip {% if not status %}on{% endif %}" href="?">Todos</a>{% for k, l in statuses %}<a class="chip {% if status == k %}on{% endif %}" href="?status={{ k }}">{{ l }}</a>{% endfor %}</div>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Interessado</th><th>Plano</th><th class="num">Pág./mês</th><th>Contato</th><th>Recebido</th><th>Situação</th></tr></thead><tbody>
+{% for l in page %}<tr><td><strong>{{ l.name }}</strong><div class="tiny muted">{{ l.company }}</div>{% if l.message %}<div class="tiny muted">{{ l.message|truncatechars:80 }}</div>{% endif %}</td><td>{{ l.plan.name|default:"Personalizado" }}</td><td class="num">{{ l.monthly_pages|default:"—" }}</td><td class="small">{{ l.phone }}<br>{{ l.email }}</td><td class="small muted">{{ l.created_at|date:"d/m H:i" }}</td>
+<td>{% if perms.catalog.change_rentallead %}<form method="post">{% csrf_token %}<input type="hidden" name="lead" value="{{ l.pk }}"><select name="status" class="input" style="width:auto;padding:.35rem .6rem" onchange="this.form.submit()">{% for k, lab in statuses %}<option value="{{ k }}" {% if l.status == k %}selected{% endif %}>{{ lab }}</option>{% endfor %}</select></form>{% else %}{{ l.get_status_display }}{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">{% icon "sync" 36 %}Nenhuma proposta ainda.</div></td></tr>{% endfor %}
+</tbody></table></div>{% include "panel/_pager.html" %}{% endblock %}

@@ -1,0 +1,16 @@
+{% load shop %}<article class="pcard">
+  <a href="{{ p.get_absolute_url }}" class="media">
+    {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">{% else %}<span class="ph">{% icon p.category.icon|default:"box" 64 %}</span>{% endif %}
+    <span class="badges">{% if p.on_sale %}<span class="badge b-sale">Oferta</span>{% endif %}{% if p.unit != "SV" %}<span class="badge b-{{ p.avail.state }}">{{ p.avail.label }}</span>{% endif %}</span>
+  </a>
+  <div class="body">
+    <span class="brand">{{ p.brand|default:"—" }}</span>
+    <a href="{{ p.get_absolute_url }}"><h3>{{ p.name }}</h3></a>
+    <div class="foot">
+      <div>{% if p.on_sale %}<div class="price-old">{{ p.erp_price|brl }}</div>{% endif %}<div class="price">{{ p.price|brl }}{% if p.unit != "UN" %} <small>/{{ p.unit|lower }}</small>{% endif %}</div></div>
+      <form method="post" action="{% url 'store:cart_add' p.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="add-btn" {% if p.unit != "SV" and not p.avail.can_sell %}disabled title="Indisponível para compra online"{% endif %} aria-label="Adicionar {{ p.name }} ao carrinho">{% icon "cart" 18 %}</button>
+      </form>
+    </div>
+  </div>
+</article>

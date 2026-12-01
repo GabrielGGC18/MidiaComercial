@@ -1,0 +1,34 @@
+{% extends "base/panel.html" %}{% load shop humanize l10n %}
+{% block ptitle %}Visão geral{% endblock %}{% block heading %}Olá, {{ user.get_short_name|default:user.username }} 👋{% endblock %}
+{% block sub %}Resumo dos últimos {{ days }} dias · atualizado {% now "d/m H:i" %}{% endblock %}
+{% block actions %}<div class="chips">{% for d in periods %}<a class="chip {% if d == days %}on{% endif %}" href="?dias={{ d }}">{{ d }} dias</a>{% endfor %}</div>{% endblock %}
+{% block content %}
+{% if summary %}<div class="kpis">
+  <div class="card kpi"><div class="label">{% icon "receipt" 16 %}Faturamento</div><div class="value">{{ summary.revenue|brl }}</div>{% if summary.revenue_delta is not None %}<span class="delta {% if summary.revenue_delta >= 0 %}up{% else %}down{% endif %}">{{ summary.revenue_delta|pct }}</span> <span class="tiny muted">vs. período anterior</span>{% endif %}</div>
+  <div class="card kpi"><div class="label">{% icon "bag" 16 %}Vendas</div><div class="value">{{ summary.count|intcomma }}</div>{% if summary.count_delta is not None %}<span class="delta {% if summary.count_delta >= 0 %}up{% else %}down{% endif %}">{{ summary.count_delta|pct }}</span> <span class="tiny muted">{{ summary.canceled }} cancelada{{ summary.canceled|pluralize }}</span>{% endif %}</div>
+  <div class="card kpi"><div class="label">{% icon "tag" 16 %}Ticket médio</div><div class="value">{{ summary.avg_ticket|brl }}</div>{% if summary.ticket_delta is not None %}<span class="delta {% if summary.ticket_delta >= 0 %}up{% else %}down{% endif %}">{{ summary.ticket_delta|pct }}</span>{% endif %}</div>
+  <div class="card kpi"><div class="label">{% icon "cart" 16 %}Pedidos online pendentes</div><div class="value">{{ orders.pending }}</div><span class="tiny muted">{{ orders.pending_total|brl }} aguardando confirmação</span></div>
+</div>
+<div class="cols-2">
+  <div class="card"><div class="card-head"><h3>Faturamento diário</h3><span class="small muted">pico {{ chart.peak|brl }}</span></div>
+    <div class="chart">{% localize off %}<svg viewBox="0 -10 {{ chart.width }} {{ chart.height|add:24 }}" role="img" aria-label="Gráfico de faturamento diário">
+      {% for f in "0123" %}<line class="grid-line" x1="0" x2="{{ chart.width }}" y1="{% widthratio forloop.counter0 4 chart.height %}" y2="{% widthratio forloop.counter0 4 chart.height %}"/>{% endfor %}
+      {% for b in chart.bars %}<g><rect class="bar" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"/>
+        <rect x="{{ b.x }}" y="0" width="{{ b.w }}" height="{{ chart.height }}" fill="transparent"/>
+        <g class="tip"><rect x="{% if b.x > 560 %}{{ b.x|add:-130 }}{% else %}{{ b.x }}{% endif %}" y="-8" width="136" height="38" rx="6"/><text x="{% if b.x > 560 %}{{ b.x|add:-122 }}{% else %}{{ b.x|add:8 }}{% endif %}" y="8">{{ b.day|date:"d/m D" }} · {{ b.count }} vendas</text><text x="{% if b.x > 560 %}{{ b.x|add:-122 }}{% else %}{{ b.x|add:8 }}{% endif %}" y="23" style="font-weight:800">{{ b.total|brl }}</text></g>
+        {% if forloop.first or forloop.last or forloop.counter|divisibleby:7 %}<text x="{{ b.x }}" y="{{ chart.height|add:14 }}">{{ b.day|date:"d/m" }}</text>{% endif %}</g>{% endfor %}
+    </svg>{% endlocalize %}</div></div>
+  <div class="card"><div class="card-head"><h3>Mais vendidos</h3><a href="{% url 'panel:report_sales' 'csv' %}?dias={{ days }}" class="btn btn-sm btn-ghost">{% icon "download" 16 %}CSV</a></div>
+    {% with top.0.revenue as max %}{% for t in top %}<div class="list-item"><span class="rank">{{ forloop.counter }}</span><div class="grow"><strong>{{ t.description }}</strong><div class="bar-track"><i style="width:{% widthratio t.revenue max 100 %}%"></i></div></div><div style="text-align:right"><strong class="small">{{ t.revenue|brl }}</strong><div class="tiny muted">{{ t.qty|qty }} un.</div></div></div>{% empty %}<div class="empty">Sem vendas no período.</div>{% endfor %}{% endwith %}
+  </div>
+</div>{% endif %}
+<div class="cols-2-eq">
+  <div class="card"><div class="card-head"><h3>Pedidos aguardando confirmação</h3><a href="{% url 'panel:orders' %}?status=pending" class="btn btn-sm btn-ghost">Ver todos</a></div>
+    {% for o in pending_orders %}<a class="list-item" href="{% url 'panel:order' o.pk %}"><span class="rank">{% icon "bag" 16 %}</span><div class="grow"><strong>{{ o.number }} · {{ o.customer_name }}</strong><span class="tiny muted">{{ o.created_at|timesince }} atrás · {{ o.get_fulfillment_display }}</span></div><strong class="small">{{ o.total|brl }}</strong></a>{% empty %}<div class="empty">{% icon "check" 32 %}Nenhum pedido pendente.</div>{% endfor %}
+  </div>
+  <div class="card"><div class="card-head"><h3>Estoque baixo</h3><a href="{% url 'panel:inventory' %}?estado=low" class="btn btn-sm btn-ghost">Ver estoque</a></div>
+    {% for p, a in low_stock %}<div class="list-item"><div class="grow"><strong>{{ p.name }}</strong><span class="tiny muted mono">{{ p.sku }}</span></div><span class="badge b-{{ a.state }}">{{ a.available|qty }} disp.</span></div>{% empty %}<div class="empty">{% icon "check" 32 %}Tudo abastecido.</div>{% endfor %}
+  </div>
+</div>
+{% include "panel/_integration_card.html" %}
+{% endblock %}

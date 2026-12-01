@@ -1,0 +1,36 @@
+{% extends "base/html.html" %}{% load shop %}
+{% block body %}
+<a href="#conteudo" class="sr-only">Pular para o conteúdo</a>
+<div class="topbar"><div class="container">
+  <span>Retire na loja em até 2h após a confirmação · Assistência técnica especializada</span>
+  <span class="row">{% if user.is_staff %}<a href="{% url 'panel:dashboard' %}">Painel administrativo →</a>{% else %}<a href="{% url 'panel:login' %}">Área da equipe</a>{% endif %}</span>
+</div></div>
+<header class="site-header"><div class="container">
+  <a href="{% url 'store:home' %}" class="logo">{% include "base/logo.html" %}</a>
+  <form class="search" action="{% url 'store:catalog' %}" role="search">
+    {% icon "search" 18 %}<label class="sr-only" for="q">Buscar</label>
+    <input id="q" name="q" value="{{ q|default:'' }}" placeholder="Buscar impressora, toner, tinta, código…" autocomplete="off">
+  </form>
+  <div class="header-actions">
+    <a href="{% url 'store:catalog' %}" class="btn btn-ghost">{% icon "grid" 18 %}<span>Produtos</span></a>
+    <a href="{% url 'store:rental' %}" class="btn btn-ghost">{% icon "sync" 18 %}<span>Aluguel</span></a>
+    <a href="{% url 'store:cart' %}" class="btn btn-dark cart-btn" aria-label="Carrinho com {{ cart_count }} itens">{% icon "cart" 18 %}<span>Carrinho</span>{% if cart_count %}<span class="dot">{{ cart_count }}</span>{% endif %}</a>
+  </div>
+</div>
+<nav class="catnav" aria-label="Categorias"><div class="container">
+  {% for c in nav_categories %}<a href="{% url 'store:category' c.slug %}" class="{% if current.slug == c.slug %}on{% endif %}">{% icon c.icon 16 %}{{ c.name }}</a>{% endfor %}
+</div></nav>
+</header>
+<main id="conteudo">{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div class="cmyk-bar"></div>
+  <div class="container">
+    <div><a class="logo" href="{% url 'store:home' %}">{% include "base/logo.html" %}</a>
+      <p style="margin-top:1rem;max-width:22rem">Impressoras, suprimentos e assistência técnica com quem entende do assunto. Estoque integrado ao nosso sistema da loja.</p></div>
+    <div><h4>Comprar</h4>{% for c in nav_categories %}<a href="{% url 'store:category' c.slug %}">{{ c.name }}</a>{% endfor %}</div>
+    <div><h4>Aluguel</h4><a href="{% url 'store:rental' %}">Planos de locação</a><a href="{% url 'store:rental' %}#proposta">Pedir proposta</a><h4 style="margin-top:1rem">Ajuda</h4><a href="#">Como funciona o pedido</a><a href="#">Trocas e devoluções</a><a href="#">Política de privacidade (LGPD)</a></div>
+    <div><h4>Atendimento</h4><a href="#">Seg a sex · 8h às 18h</a><a href="#">Sábado · 8h às 12h</a>{% if STORE.WHATSAPP %}<a href="https://wa.me/{{ STORE.WHATSAPP }}">WhatsApp</a>{% endif %}</div>
+  </div>
+  <div class="footer-bottom">© {% now "Y" %} {{ STORE.NAME }} · Preços e estoque sujeitos à confirmação da loja.</div>
+</footer>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base/panel.html" %}{% load shop humanize %}
+{% block ptitle %}Vendas{% endblock %}{% block heading %}Vendas{% endblock %}{% block sub %}Importadas do SisPrinter · últimos {{ days }} dias{% endblock %}
+{% block actions %}<div class="chips">{% for d in periods %}<a class="chip {% if d == days %}on{% endif %}" href="?dias={{ d }}">{{ d }}d</a>{% endfor %}</div>
+<a class="btn btn-sm" href="{% url 'panel:report_sales' 'csv' %}?dias={{ days }}">{% icon "download" 16 %}CSV</a><a class="btn btn-sm" href="{% url 'panel:report_sales' 'xlsx' %}?dias={{ days }}">{% icon "download" 16 %}Excel</a>{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="card kpi"><div class="label">Faturamento</div><div class="value">{{ summary.revenue|brl }}</div></div>
+  <div class="card kpi"><div class="label">Vendas concluídas</div><div class="value">{{ summary.count|intcomma }}</div></div>
+  <div class="card kpi"><div class="label">Ticket médio</div><div class="value">{{ summary.avg_ticket|brl }}</div></div>
+  <div class="card kpi"><div class="label">Descontos / cancelamentos</div><div class="value">{{ summary.discount|brl }}</div><span class="tiny muted">{{ summary.canceled }} cancelada{{ summary.canceled|pluralize }}</span></div>
+</div>
+<div class="row wrap"><div class="chips"><a class="chip {% if not status %}on{% endif %}" href="?dias={{ days }}{% if channel %}&canal={{ channel }}{% endif %}">Todos status</a>{% for k, l in statuses %}<a class="chip {% if status == k %}on{% endif %}" href="?dias={{ days }}&status={{ k }}{% if channel %}&canal={{ channel }}{% endif %}">{{ l }}</a>{% endfor %}</div>
+<div class="chips"><a class="chip {% if not channel %}on{% endif %}" href="?dias={{ days }}{% if status %}&status={{ status }}{% endif %}">Todos canais</a>{% for k, l in channels %}<a class="chip {% if channel == k %}on{% endif %}" href="?dias={{ days }}&canal={{ k }}{% if status %}&status={{ status }}{% endif %}">{{ l }}</a>{% endfor %}</div></div>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Venda</th><th>Data</th><th>Canal</th><th>Itens</th><th>Status</th><th class="num">Desconto</th><th class="num">Líquido</th></tr></thead><tbody>
+{% for s in page %}<tr><td class="mono">{{ s.external_id }}{% if s.order %} <span class="badge b-confirmed plain">{{ s.order.number }}</span>{% endif %}</td><td class="small">{{ s.sold_at|date:"d/m/Y H:i" }}</td><td class="small">{{ s.get_channel_display }}</td><td class="small">{% for i in s.items.all %}{{ i.quantity|qty }}× {{ i.description|truncatechars:32 }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td><td><span class="badge b-{{ s.status }}">{{ s.get_status_display }}</span></td><td class="num">{{ s.discount_total|brl }}</td><td class="num"><strong>{{ s.net_total|brl }}</strong></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">Nenhuma venda no período.</div></td></tr>{% endfor %}
+</tbody></table></div>{% include "panel/_pager.html" %}{% endblock %}

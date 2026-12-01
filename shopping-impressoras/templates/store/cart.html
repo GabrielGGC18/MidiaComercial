@@ -1,0 +1,24 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}Carrinho · {{ STORE.NAME }}{% endblock %}
+{% block content %}<div class="container">
+  <h1 style="margin-top:2rem">Seu carrinho</h1>
+  {% if lines %}<div class="layout-cart" style="padding-top:1rem">
+    <div class="card">{% for l in lines %}<div class="cart-line">
+      <a class="thumb" href="{{ l.product.get_absolute_url }}">{% if l.product.image_url %}<img src="{{ l.product.image_url }}" alt="">{% else %}{% icon l.product.category.icon|default:"box" 30 %}{% endif %}</a>
+      <div><a href="{{ l.product.get_absolute_url }}"><strong>{{ l.product.name }}</strong></a>
+        <div class="small muted">{{ l.product.price|brl }} / {{ l.product.unit|lower }} · {% if l.product.unit != "SV" %}<span class="badge b-{{ l.avail.state }}">{{ l.avail.label }}</span>{% else %}serviço{% endif %}</div></div>
+      <form method="post" action="{% url 'store:cart_update' l.product.id %}" class="row">{% csrf_token %}
+        <div class="qty" data-qty data-autosubmit><button type="button" data-step="-1" aria-label="Diminuir">−</button><input type="number" name="quantity" value="{{ l.quantity }}" min="0" aria-label="Quantidade"><button type="button" data-step="1" aria-label="Aumentar">+</button></div>
+      </form>
+      <strong class="price" style="font-size:1.05rem;min-width:110px;text-align:right">{{ l.total|brl }}</strong>
+    </div>{% endfor %}</div>
+    <aside class="card card-pad summary">
+      <h3>Resumo</h3>
+      <div class="line"><span class="muted">Subtotal</span><span>{{ total|brl }}</span></div>
+      <div class="line"><span class="muted">Entrega</span><span>a combinar</span></div>
+      <div class="line total"><span>Total</span><span>{{ total|brl }}</span></div>
+      <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">Continuar {% icon "arrow" 18 %}</a>
+      <div class="note">{% icon "shield" 18 %}<span>Nada é cobrado agora. A loja confere o estoque e confirma seu pedido.</span></div>
+    </aside>
+  </div>{% else %}<div class="card empty" style="margin:1.5rem 0 3rem">{% icon "cart" 48 %}<h3>Seu carrinho está vazio</h3><p>Que tal começar pelos suprimentos mais vendidos?</p><a class="btn btn-primary" href="{% url 'store:catalog' %}">Explorar produtos</a></div>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}Pedido {{ order.number }} · {{ STORE.NAME }}{% endblock %}
+{% block content %}<div class="container" style="max-width:820px;padding:2.5rem 0 3rem">
+  <div class="card card-pad">
+    <div class="row spread wrap"><div><div class="eyebrow">Pedido {{ order.number }}</div><h1 style="font-size:1.8rem">{% if order.status == "pending" %}Recebemos seu pedido! 🎉{% elif order.status == "canceled" %}Pedido cancelado{% else %}{{ order.get_status_display }}{% endif %}</h1></div>
+      <span class="badge b-{{ order.status }}">{{ order.get_status_display }}</span></div>
+    {% if order.status == "pending" %}<p class="muted">Nossa equipe vai conferir o estoque e entrar em contato pelo {{ order.customer_phone }}. Guarde este link para acompanhar.</p>{% endif %}
+    {% if order.status != "canceled" %}<div class="steps">{% for k, label in steps %}<div class="step {% if forloop.counter0 < order_idx %}done{% elif forloop.counter0 == order_idx %}now{% endif %}"><i>{% if forloop.counter0 < order_idx %}✓{% else %}{{ forloop.counter }}{% endif %}</i>{{ label }}</div>{% endfor %}</div>{% endif %}
+    <table class="table"><thead><tr><th>Item</th><th class="num">Qtd</th><th class="num">Total</th></tr></thead><tbody>
+      {% for i in order.items.all %}<tr><td>{{ i.name }}</td><td class="num">{{ i.quantity|qty }}</td><td class="num">{{ i.total|brl }}</td></tr>{% endfor %}
+      <tr><td><strong>Total</strong></td><td></td><td class="num"><strong>{{ order.total|brl }}</strong></td></tr></tbody></table>
+    <p class="small muted" style="margin-top:1rem">{{ order.get_fulfillment_display }} · feito em {{ order.created_at|date:"d/m/Y H:i" }}</p>
+    <a href="{% url 'store:catalog' %}" class="btn">Continuar comprando</a>
+  </div>
+</div>{% endblock %}

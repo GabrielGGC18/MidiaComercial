@@ -1,0 +1,26 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}Finalizar pedido · {{ STORE.NAME }}{% endblock %}
+{% block content %}<div class="container">
+  <h1 style="margin-top:2rem">Finalizar pedido</h1>
+  <form method="post" class="layout-cart" style="padding-top:1rem" novalidate>{% csrf_token %}
+    <div class="card card-pad">
+      <h3>Seus dados</h3>
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="cols-2-eq" style="gap:0 1rem">
+        {% for f in form %}{% if f.name in "customer_name customer_email customer_phone" %}<div class="field" {% if f.name == "customer_name" %}style="grid-column:1/-1"{% endif %}><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}
+      </div>
+      <h3 style="margin-top:.5rem">Recebimento</h3>
+      <div class="field choice">{{ form.fulfillment }}</div>
+      <div class="field" data-address><label for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>{{ form.address }}{{ form.address.errors }}</div>
+      <div class="field"><label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>{{ form.notes }}</div>
+      <label class="check">{{ form.accept }} <span>{{ form.accept.label }}</span></label>{{ form.accept.errors }}
+    </div>
+    <aside class="card card-pad summary">
+      <h3>Seu pedido</h3>
+      {% for l in lines %}<div class="line"><span>{{ l.quantity }}× {{ l.product.name|truncatechars:34 }}</span><span>{{ l.total|brl }}</span></div>{% endfor %}
+      <div class="line total"><span>Total</span><span>{{ total|brl }}</span></div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:1rem">Enviar pedido</button>
+      <div class="note">{% icon "shield" 18 %}<span>Seus dados são usados apenas para este pedido (LGPD).</span></div>
+    </aside>
+  </form>
+</div>{% endblock %}

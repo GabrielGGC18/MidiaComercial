@@ -1,0 +1,11 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}Pedidos{% endblock %}{% block heading %}Pedidos online{% endblock %}{% block sub %}Confirme no SisPrinter e informe o número da venda para conciliar.{% endblock %}
+{% block actions %}<form class="row"><input class="input" name="q" value="{{ q }}" placeholder="Nº, cliente ou ref. ERP" style="width:220px">{% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}</form>{% endblock %}
+{% block content %}
+<div class="chips"><a class="chip {% if not status %}on{% endif %}" href="?">Todos</a>{% for k, l in statuses %}<a class="chip {% if status == k %}on{% endif %}" href="?status={{ k }}">{{ l }}</a>{% endfor %}</div>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Recebimento</th><th>Status</th><th>Ref. ERP</th><th class="num">Total</th><th>Criado</th></tr></thead><tbody>
+{% for o in page %}<tr><td><a class="rowlink mono" href="{% url 'panel:order' o.pk %}">{{ o.number }}</a></td><td>{{ o.customer_name }}</td><td>{{ o.get_fulfillment_display }}</td><td><span class="badge b-{{ o.status }}">{{ o.get_status_display }}</span></td><td class="mono">{{ o.erp_reference|default:"—" }}</td><td class="num">{{ o.total|brl }}</td><td class="small muted">{{ o.created_at|date:"d/m H:i" }}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">{% icon "bag" 36 %}Nenhum pedido encontrado.</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "panel/_pager.html" %}
+{% endblock %}

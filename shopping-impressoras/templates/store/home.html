@@ -1,0 +1,65 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block content %}
+<section class="hero intro">
+  <div class="container intro-top">
+    <div data-reveal>
+      <div class="eyebrow" style="color:var(--cyan)">Bem-vindo ao</div>
+      <h1 class="intro-title"><span>Shopping</span><span class="thin">das</span><em>Impressoras</em></h1>
+      <p class="lead">Escolha como quer imprimir: compre equipamentos e suprimentos com estoque real da loja, ou alugue uma impressora com manutenção e suprimentos inclusos.</p>
+    </div>
+    <div class="hero-art float" aria-hidden="true">
+      <div class="sheet s1"><div class="ln ttl"></div><div class="ln"></div><div class="ln w6"></div><div class="ln"></div>
+        <div class="sw"><i style="background:var(--cyan)"></i><i style="background:var(--magenta)"></i><i style="background:var(--yellow)"></i><i style="background:var(--key)"></i></div></div>
+      <div class="sheet s2"><strong>CMYK</strong><span>cor certa em cada página</span></div>
+    </div>
+  </div>
+  <div class="container paths">
+    <a href="{% url 'store:catalog' %}" class="path" data-tilt data-reveal="1">
+      <div class="path-head"><span class="path-ico" style="--c:var(--cyan)">{% icon "printer" 28 %}</span><span class="path-tag">{{ product_count }} itens</span></div>
+      <h2>Linha de produtos</h2>
+      <p>Impressoras, toners, tintas, papéis e acessórios. Retire na loja ou receba em casa.</p>
+      <div class="path-thumbs">{% for p in showcase %}<span class="thumb">{% if p.image_url %}<img src="{{ p.image_url }}" alt="">{% else %}{% icon p.category.icon|default:"box" 26 %}{% endif %}</span>{% endfor %}</div>
+      <span class="path-cta">Ver produtos {% icon "arrow" 18 %}</span>
+    </a>
+    <a href="{% url 'store:rental' %}" class="path alt" data-tilt data-reveal="2">
+      <div class="path-head"><span class="path-ico" style="--c:var(--magenta)">{% icon "sync" 28 %}</span>{% if rental_from %}<span class="path-tag">a partir de {{ rental_from.monthly_price|brl }}/mês</span>{% endif %}</div>
+      <h2>Aluguel de impressoras</h2>
+      <p>Equipamento, suprimentos e manutenção por um valor mensal fixo. Ideal para empresas.</p>
+      <div class="path-plans">{% for pl in plans %}<span>{{ pl.name }}<small>{{ pl.pages_included }} pág.</small></span>{% endfor %}</div>
+      <span class="path-cta">Ver planos {% icon "arrow" 18 %}</span>
+    </a>
+  </div>
+</section>
+
+<section class="section"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Categorias</div><h2>O que você precisa hoje?</h2></div></div>
+  <div class="cats">{% for c in nav_categories %}
+    <a data-reveal="{{ forloop.counter0 }}" class="cat" href="{% url 'store:category' c.slug %}"><span class="ico">{% icon c.icon 24 %}</span><div><strong>{{ c.name }}</strong><br><span>{{ c.products.count }} produto{{ c.products.count|pluralize }}</span></div></a>
+  {% endfor %}</div>
+</div></section>
+
+{% if featured %}<section class="section" style="padding-top:0"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Destaques</div><h2>Mais procurados na loja</h2></div><a href="{% url 'store:catalog' %}" class="btn btn-ghost">Ver todos {% icon "arrow" 16 %}</a></div>
+  <div class="products" data-reveal>{% for p in featured %}{% include "store/_card.html" %}{% endfor %}</div>
+</div></section>{% endif %}
+
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="promo" data-reveal>
+    <div><div class="eyebrow" style="color:var(--yellow)">Assistência técnica</div><h2 style="color:#fff">Sua impressora parou? A gente resolve.</h2>
+      <p>Limpeza, reset de almofadas, troca de peças e manutenção preventiva — com orçamento antes de qualquer serviço.</p></div>
+    <div class="row wrap"><a href="{% url 'store:rental' %}" class="btn btn-lg" style="--bg:var(--yellow);--bd:var(--yellow)">Planos de aluguel</a><a href="{% url 'store:category' 'servicos' %}" class="btn btn-lg" style="--bg:#fff">Ver serviços {% icon "arrow" 18 %}</a></div>
+  </div>
+</div></section>
+
+{% if deals %}<section class="section" style="padding-top:0"><div class="container">
+  <div class="section-head"><div><div class="eyebrow" style="color:var(--magenta)">Ofertas online</div><h2>Preços especiais do site</h2></div></div>
+  <div class="products">{% for p in deals %}{% include "store/_card.html" %}{% endfor %}</div>
+</div></section>{% endif %}
+
+<section class="section" style="padding-top:0"><div class="container"><div class="perks" data-reveal>
+  <div class="perk">{% icon "box" 24 %}<div><strong>Estoque real</strong><span>Integrado ao sistema da loja e atualizado a cada poucos minutos.</span></div></div>
+  <div class="perk">{% icon "store" 24 %}<div><strong>Retire na loja</strong><span>Separação rápida após a confirmação do pedido.</span></div></div>
+  <div class="perk">{% icon "truck" 24 %}<div><strong>Entrega local</strong><span>Combine a entrega com a nossa equipe.</span></div></div>
+  <div class="perk">{% icon "chat" 24 %}<div><strong>Atendimento técnico</strong><span>Tire dúvidas de compatibilidade antes de comprar.</span></div></div>
+</div></div></section>
+{% endblock %}

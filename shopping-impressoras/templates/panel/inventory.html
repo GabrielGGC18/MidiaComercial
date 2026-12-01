@@ -1,0 +1,14 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}Estoque{% endblock %}{% block heading %}Estoque{% endblock %}
+{% block sub %}Disponível online = físico (SisPrinter) − reservas de pedidos online · estoque {{ integration.entities.inventory.age_seconds|ago }}{% endblock %}
+{% block actions %}<form class="row"><input class="input" name="q" value="{{ q }}" placeholder="Buscar produto ou SKU" style="width:220px"></form>{% endblock %}
+{% block content %}
+<div class="chips"><a class="chip {% if not state %}on{% endif %}" href="?">Todos</a>
+  <a class="chip {% if state == 'in' %}on{% endif %}" href="?estado=in">Em estoque<span class="count">{{ counts.in }}</span></a>
+  <a class="chip {% if state == 'low' %}on{% endif %}" href="?estado=low">Baixo<span class="count">{{ counts.low }}</span></a>
+  <a class="chip {% if state == 'out' %}on{% endif %}" href="?estado=out">Esgotado<span class="count">{{ counts.out }}</span></a>
+  <a class="chip {% if state == 'stale' %}on{% endif %}" href="?estado=stale">Desatualizado<span class="count">{{ counts.stale }}</span></a></div>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Físico</th><th class="num">Reservado</th><th class="num">Disponível</th><th>Situação</th><th>Atualizado</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a class="rowlink" href="{% url 'panel:product' r.p.pk %}">{{ r.p.name }}</a><div class="tiny muted mono">{{ r.p.sku }}</div></td><td class="small">{{ r.p.category.name|default:"—" }}</td><td class="num">{{ r.a.physical|qty }}</td><td class="num">{{ r.a.reserved|qty }}</td><td class="num"><strong>{{ r.a.available|qty }}</strong></td><td><span class="badge b-{{ r.a.state }}">{{ r.a.label }}</span></td><td class="small muted">{% if r.a.as_of %}{{ r.a.as_of|date:"d/m H:i" }}{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">Nenhum produto.</div></td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

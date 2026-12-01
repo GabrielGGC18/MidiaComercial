@@ -1,0 +1,10 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}Produtos{% endblock %}{% block heading %}Produtos da loja{% endblock %}{% block sub %}Nome, preço e código vêm do SisPrinter. Fotos, descrição, categoria e promoções são editados aqui.{% endblock %}
+{% block actions %}<form class="row"><input class="input" name="q" value="{{ q }}" placeholder="Buscar" style="width:200px"></form>{% endblock %}
+{% block content %}
+<div class="chips"><a class="chip {% if not cat %}on{% endif %}" href="?">Todas</a>{% for c in categories %}<a class="chip {% if cat == c.slug %}on{% endif %}" href="?categoria={{ c.slug }}">{{ c.name }}</a>{% endfor %}</div>
+<div class="card table-wrap"><table class="table"><thead><tr><th></th><th>Produto</th><th>Categoria</th><th class="num">Preço ERP</th><th class="num">Preço site</th><th>Loja</th></tr></thead><tbody>
+{% for p in page %}<tr><td style="width:56px"><span class="thumb" style="width:44px;height:44px;border-radius:10px">{% if p.image_url %}<img src="{{ p.image_url }}" alt="">{% else %}{% icon p.category.icon|default:"box" 20 %}{% endif %}</span></td>
+<td><a class="rowlink" href="{% url 'panel:product' p.pk %}">{{ p.name }}</a><div class="tiny muted mono">{{ p.sku }} · {{ p.brand }}</div></td><td class="small">{{ p.category.name|default:"—" }}</td><td class="num">{{ p.erp_price|brl }}</td><td class="num">{% if p.web_price is not None %}<strong style="color:var(--magenta)">{{ p.web_price|brl }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
+<td>{% if p.published and p.active %}<span class="badge b-in">Publicado</span>{% elif not p.active %}<span class="badge b-out">Inativo no ERP</span>{% else %}<span class="badge b-unknown">Oculto</span>{% endif %}{% if p.featured %} <span class="badge plain">★ Destaque</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% include "panel/_pager.html" %}{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base/html.html" %}{% load shop %}
+{% block title %}{% block ptitle %}Painel{% endblock %} · {{ STORE.NAME }}{% endblock %}
+{% block body %}{% with u=request.resolver_match.url_name %}
+<div class="panel">
+  <aside class="side" id="side">
+    <a href="{% url 'panel:dashboard' %}" class="logo">{% include "base/logo.html" with sub="painel" %}</a>
+    <nav aria-label="Painel">
+      <a href="{% url 'panel:dashboard' %}" class="{% if u == 'dashboard' %}on{% endif %}">{% icon "grid" 18 %}Visão geral</a>
+      <a href="{% url 'panel:agent' %}" class="{% if u == 'agent' %}on{% endif %}">{% icon "spark" 18 %}Assistente IA</a>
+      <div class="sect">Operação</div>
+      {% if perms.orders.view_order %}<a href="{% url 'panel:orders' %}" class="{% if u == 'orders' or u == 'order' %}on{% endif %}">{% icon "bag" 18 %}Pedidos online{% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>{% endif %}
+      {% if perms.catalog.view_rentallead %}<a href="{% url 'panel:rental_leads' %}" class="{% if u == 'rental_leads' %}on{% endif %}">{% icon "sync" 18 %}Aluguel · propostas</a>{% endif %}
+      {% if perms.inventory.view_inventorysnapshot %}<a href="{% url 'panel:inventory' %}" class="{% if u == 'inventory' %}on{% endif %}">{% icon "box" 18 %}Estoque</a>{% endif %}
+      {% if perms.sales.view_sale %}<a href="{% url 'panel:sales' %}" class="{% if u == 'sales' %}on{% endif %}">{% icon "receipt" 18 %}Vendas</a>{% endif %}
+      {% if perms.catalog.view_product %}<a href="{% url 'panel:products' %}" class="{% if u == 'products' or u == 'product' %}on{% endif %}">{% icon "tag" 18 %}Produtos da loja</a>{% endif %}
+      <div class="sect">Sistema</div>
+      {% if perms.integrations.view_integrationrun %}<a href="{% url 'panel:integration' %}" class="{% if u == 'integration' %}on{% endif %}">{% icon "sync" 18 %}Integração SisPrinter</a>{% endif %}
+      <a href="{% url 'store:home' %}" target="_blank">{% icon "store" 18 %}Ver loja</a>
+      {% if user.is_superuser %}<a href="/django-admin/">{% icon "shield" 18 %}Admin avançado</a>{% endif %}
+    </nav>
+    <div class="me"><span class="avatar">{{ user.get_short_name|default:user.username|first|upper }}</span><div><strong style="color:#fff">{{ user.get_short_name|default:user.username }}</strong><div class="tiny">{% if user.is_superuser %}Administrador{% else %}{{ user.groups.first.name|default:"Equipe" }}{% endif %}</div></div>
+      <form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}<button title="Sair" aria-label="Sair">{% icon "logout" 18 %}</button></form></div>
+  </aside>
+  <div class="main">
+    {% if SISPRINTER_IS_MOCK %}<div class="mock-banner">{% icon "spark" 16 %}Modo demonstração: dados SIMULADOS (MockAdapter). Nenhum dado vem do SisPrinter real.</div>{% endif %}
+    <header class="main-head">
+      <div class="row"><button class="btn btn-ghost btn-sm mobile-toggle" data-nav-toggle aria-label="Menu">{% icon "menu" 20 %}</button>
+        <div><h1>{% block heading %}{% endblock %}</h1><div class="sub">{% block sub %}{% endblock %}</div></div></div>
+      <div class="row wrap">{% block actions %}{% endblock %}</div>
+    </header>
+    <div class="main-body">{% block content %}{% endblock %}</div>
+  </div>
+</div>
+{% if u != 'agent' %}<a href="{% url 'panel:agent' %}" class="agent-fab"><span class="bot-avatar">{% icon "spark" 16 %}</span>Perguntar à IA</a>{% endif %}
+{% endwith %}{% endblock %}

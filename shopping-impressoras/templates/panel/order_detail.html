@@ -1,0 +1,23 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}Pedido {{ order.number }}{% endblock %}{% block heading %}Pedido <span class="mono">{{ order.number }}</span>{% endblock %}
+{% block sub %}Criado em {{ order.created_at|date:"d/m/Y H:i" }} · <span class="badge b-{{ order.status }}">{{ order.get_status_display }}</span>{% endblock %}
+{% block actions %}<a href="{% url 'panel:orders' %}" class="btn btn-sm">← Pedidos</a>{% endblock %}
+{% block content %}<div class="cols-2">
+  <div class="stack">
+    <div class="card table-wrap"><div class="card-head"><h3>Itens e disponibilidade atual</h3></div><table class="table"><thead><tr><th>Produto</th><th class="num">Qtd</th><th>Estoque online</th><th class="num">Total</th></tr></thead><tbody>
+      {% for r in items %}<tr><td><strong>{{ r.item.name }}</strong><div class="tiny muted mono">{{ r.item.product.sku }}</div></td><td class="num">{{ r.item.quantity|qty }}</td><td>{% if r.item.product.unit == "SV" %}<span class="badge plain">Serviço</span>{% else %}<span class="badge b-{{ r.avail.state }}">{{ r.avail.label }}</span> <span class="tiny muted">físico {{ r.avail.physical|qty }} · reservado {{ r.avail.reserved|qty }}</span>{% endif %}</td><td class="num">{{ r.item.total|brl }}</td></tr>{% endfor %}
+      <tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>{{ order.total|brl }}</strong></td></tr></tbody></table></div>
+    <div class="card card-pad"><h3>Reservas de estoque</h3>{% for r in order.reservations.all %}<div class="row spread small" style="padding:.35rem 0"><span>{{ r.product.name }} × {{ r.quantity|qty }}</span><span><span class="badge b-{% if r.status == 'active' %}confirmed{% elif r.status == 'consumed' %}success{% else %}unknown{% endif %}">{{ r.get_status_display }}</span> <span class="tiny muted">até {{ r.expires_at|date:"d/m H:i" }}</span></span></div>{% empty %}<p class="muted small">Sem reservas.</p>{% endfor %}</div>
+  </div>
+  <div class="stack">
+    <div class="card card-pad"><h3>Cliente</h3><dl class="specs" style="margin-top:.5rem"><dt>Nome</dt><dd>{{ order.customer_name }}</dd><dt>Telefone</dt><dd>{{ order.customer_phone }}</dd><dt>E-mail</dt><dd>{{ order.customer_email }}</dd><dt>Recebimento</dt><dd>{{ order.get_fulfillment_display }}</dd>{% if order.address %}<dt>Endereço</dt><dd>{{ order.address|linebreaksbr }}</dd>{% endif %}{% if order.notes %}<dt>Obs.</dt><dd>{{ order.notes }}</dd>{% endif %}</dl></div>
+    {% if perms.orders.change_order %}
+    {% if order.status == "pending" %}<div class="card card-pad"><h3>Confirmar no SisPrinter</h3>
+      <ol class="small muted" style="padding-left:1.1rem"><li>Confira o estoque físico.</li><li>Registre a venda no SisPrinter.</li><li>Informe abaixo o número da venda gerado.</li></ol>
+      <form method="post" action="{% url 'panel:order_action' order.pk 'confirmar' %}">{% csrf_token %}<div class="field"><label for="erp">Nº da venda no SisPrinter</label><input id="erp" name="erp_reference" class="input mono" required placeholder="ex.: V000123"></div><button class="btn btn-primary btn-block">{% icon "check" 18 %}Confirmar pedido</button></form>
+      <form method="post" action="{% url 'panel:order_action' order.pk 'cancelar' %}" style="margin-top:.6rem" onsubmit="return confirm('Cancelar o pedido e liberar a reserva?')">{% csrf_token %}<button class="btn btn-danger btn-block">{% icon "x" 18 %}Cancelar pedido</button></form></div>
+    {% elif order.status == "confirmed" or order.status == "reconciled" %}<div class="card card-pad"><h3>Próximo passo</h3><p class="small muted">{% if order.status == "confirmed" %}Aguardando a próxima sincronização de vendas para conciliar com <span class="mono">{{ order.erp_reference }}</span>.{% else %}Venda conciliada com o ERP ({{ order.erp_reference }}).{% endif %}</p>
+      <form method="post" action="{% url 'panel:order_action' order.pk 'enviado' %}">{% csrf_token %}<button class="btn btn-dark btn-block">{% icon "truck" 18 %}Marcar como enviado / retirado</button></form></div>{% endif %}
+    {% endif %}
+  </div>
+</div>{% endblock %}

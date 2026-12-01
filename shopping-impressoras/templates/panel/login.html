@@ -1,0 +1,17 @@
+{% extends "base/html.html" %}{% load shop %}
+{% block title %}Entrar · {{ STORE.NAME }}{% endblock %}
+{% block body %}<div class="login">
+  <div class="art"><a class="logo" href="{% url 'store:home' %}" style="position:absolute;top:2.5rem;left:3rem">{% include "base/logo.html" with sub="painel da equipe" %}</a>
+    <h1 style="color:#fff;font-size:2.4rem">Vendas, estoque e pedidos<br>num só lugar.</h1><p>Dados do SisPrinter sincronizados com a loja virtual e um assistente que responde perguntas sobre o negócio.</p></div>
+  <div class="form"><div>
+    <h2>Entrar no painel</h2><p class="muted">Use seu usuário da equipe.</p>
+    <form method="post">{% csrf_token %}
+      {% if form.errors %}<div class="alert alert-error" style="margin-bottom:1rem">Usuário ou senha incorretos.</div>{% endif %}
+      <div class="field"><label for="id_username">Usuário</label><input id="id_username" name="username" autofocus autocomplete="username" required></div>
+      <div class="field"><label for="id_password">Senha</label><input id="id_password" type="password" name="password" autocomplete="current-password" required></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-lg btn-block">Entrar</button>
+    </form>
+    <p class="small muted" style="margin-top:1.5rem"><a href="{% url 'store:home' %}">← Voltar para a loja</a></p>
+  </div></div>
+</div>{% endblock %}

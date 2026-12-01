@@ -1,0 +1,32 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}Aluguel de impressoras · {{ STORE.NAME }}{% endblock %}
+{% block description %}Alugue impressoras com suprimentos e manutenção inclusos por um valor mensal fixo.{% endblock %}
+{% block content %}
+<section class="hero"><div class="container" style="grid-template-columns:1fr;padding:3.5rem 0">
+  <div data-reveal><div class="eyebrow" style="color:var(--magenta)">Aluguel de impressoras</div>
+    <h1>Imprima sem comprar equipamento.<br><em>Pague só pelo que usa.</em></h1>
+    <p class="lead">Equipamento, toner e manutenção em uma mensalidade fixa. Troca do equipamento em caso de defeito e atendimento técnico local.</p>
+    <a href="#proposta" class="btn btn-primary btn-lg">Pedir proposta {% icon "arrow" 18 %}</a></div>
+</div></section>
+<section class="section"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">Planos</div><h2>Escolha a franquia ideal</h2><p>Valores de referência; a proposta final considera o seu volume.</p></div></div>
+  <div class="plans">{% for pl in plans %}
+    <article class="card plan {% if pl.highlighted %}hl{% endif %}" data-reveal="{{ forloop.counter0 }}">
+      {% if pl.highlighted %}<span class="ribbon">Mais escolhido</span>{% endif %}
+      <div><h3 style="font-size:1.3rem;margin:0">{{ pl.name }}</h3><span class="small muted">{{ pl.tagline }}</span></div>
+      <div class="price" style="font-size:2rem">{{ pl.monthly_price|brl }}<small> /mês</small></div>
+      <div class="small"><strong>{{ pl.equipment }}</strong>{% if pl.color %} · <span class="badge b-sale">Colorida</span>{% endif %}</div>
+      <div class="meta"><div><span class="muted">Franquia</span><strong>{{ pl.pages_included }} pág.</strong></div><div><span class="muted">Página extra</span><strong>R$ {{ pl.extra_page_price|floatformat:3 }}</strong></div></div>
+      <ul>{% for f in pl.feature_list %}<li>{% icon "check" 16 %}{{ f }}</li>{% endfor %}</ul>
+      <a href="{% url 'store:rental_plan' pl.slug %}#proposta" class="btn {% if pl.highlighted %}btn-primary{% else %}btn-dark{% endif %} btn-block">Quero este plano</a>
+    </article>{% empty %}<div class="card empty">Planos em atualização. Peça uma proposta personalizada abaixo.</div>{% endfor %}</div>
+</div></section>
+<section class="section" id="proposta" style="padding-top:0"><div class="container" style="max-width:760px">
+  <form method="post" class="card card-pad" action="{% if selected %}{% url 'store:rental_plan' selected.slug %}{% else %}{% url 'store:rental' %}{% endif %}#proposta" data-reveal>{% csrf_token %}
+    <h2>Pedir proposta de aluguel</h2><p class="muted">Respondemos em até 1 dia útil.</p>
+    <div class="cols-2-eq" style="gap:0 1rem">{% for f in form %}{% if f.name != "accept" %}<div class="field" {% if f.name == "message" or f.name == "plan" %}style="grid-column:1/-1"{% endif %}><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endif %}{% endfor %}</div>
+    <label class="check">{{ form.accept }} <span>{{ form.accept.label }}</span></label>{{ form.accept.errors }}
+    <button class="btn btn-primary btn-lg" style="margin-top:1rem">Enviar pedido de proposta</button>
+  </form>
+</div></section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base/panel.html" %}{% load shop %}
+{% block ptitle %}{{ p.name }}{% endblock %}{% block heading %}{{ p.name|truncatechars:60 }}{% endblock %}{% block sub %}<span class="mono">{{ p.sku }}</span>{% endblock %}
+{% block actions %}<a href="{{ p.get_absolute_url }}" target="_blank" class="btn btn-sm">{% icon "store" 16 %}Ver na loja</a><a href="{% url 'panel:products' %}" class="btn btn-sm">← Produtos</a>{% endblock %}
+{% block content %}<div class="cols-2">
+  <form method="post" class="card card-pad">{% csrf_token %}<h3>Conteúdo da loja virtual</h3><p class="small muted">Estes campos nunca são sobrescritos pela sincronização.</p>
+    {% for f in form %}<div class="field">{% if f.field.widget.input_type == "checkbox" %}<label class="check">{{ f }} <span>{{ f.label }}</span></label>{% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}{% if f.help_text %}<span class="help">{{ f.help_text }}</span>{% endif %}{{ f.errors }}</div>{% endfor %}
+    {% if can_edit %}<button class="btn btn-primary">Salvar</button>{% else %}<p class="small muted">Você não tem permissão para editar.</p>{% endif %}
+  </form>
+  <div class="stack">
+    <div class="card card-pad"><h3>Dados do SisPrinter</h3><span class="tiny muted">somente leitura · sincronizado {{ p.erp_synced_at|timesince }} atrás</span>
+      <dl class="specs"><dt>SKU</dt><dd class="mono">{{ p.sku }}</dd><dt>EAN</dt><dd class="mono">{{ p.barcode|default:"—" }}</dd><dt>Marca</dt><dd>{{ p.brand|default:"—" }}</dd><dt>Unidade</dt><dd>{{ p.unit }}</dd><dt>Preço ERP</dt><dd>{{ p.erp_price|brl }}</dd>{% if show_cost and p.cost is not None %}<dt>Custo</dt><dd>{{ p.cost|brl }}</dd>{% endif %}<dt>Ativo</dt><dd>{{ p.active|yesno:"Sim,Não" }}</dd></dl></div>
+    {% if p.unit != "SV" %}<div class="card card-pad"><h3>Estoque</h3><div class="row" style="margin-top:.5rem"><span class="badge b-{{ avail.state }}">{{ avail.label }}</span><span class="small muted">físico {{ avail.physical|qty }} · reservado {{ avail.reserved|qty }} · disponível {{ avail.available|qty }}</span></div></div>{% endif %}
+  </div>
+</div>{% endblock %}

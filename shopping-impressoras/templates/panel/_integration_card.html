@@ -1,0 +1,7 @@
+{% load shop %}{% with inv=integration.entities.inventory %}
+<div class="card"><div class="card-head"><h3>Integração SisPrinter</h3><a href="{% url 'panel:integration' %}" class="btn btn-sm btn-ghost">Detalhes</a></div>
+  <div class="health"><span class="pulse {% if not integration.stock_fresh %}warn{% endif %}{% if integration.failures_24h %} bad{% endif %}"></span>
+    <div><strong>{% if integration.failures_24h %}{{ integration.failures_24h }} falha{{ integration.failures_24h|pluralize }} nas últimas 24h{% elif integration.stock_fresh %}Dados atualizados{% else %}Estoque desatualizado{% endif %}</strong>
+      <div class="small muted">Adapter <span class="mono">{{ integration.adapter }}</span> · estoque {{ inv.age_seconds|ago }}</div></div></div>
+  {% for name, e in integration.entities.items %}<div class="list-item"><div class="grow"><strong>{% if name == "products" %}Produtos{% elif name == "inventory" %}Estoque{% else %}Vendas{% endif %}</strong><span class="tiny muted">{{ e.age_seconds|ago }}</span></div>{% if e.last_run %}<span class="badge b-{{ e.last_run.status }}">{{ e.last_run.get_status_display }}</span>{% else %}<span class="badge b-unknown">Nunca</span>{% endif %}</div>{% endfor %}
+</div>{% endwith %}

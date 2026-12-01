@@ -1,0 +1,27 @@
+{% extends "base/store.html" %}{% load shop %}
+{% block title %}{{ p.seo_title|default:p.name }} · {{ STORE.NAME }}{% endblock %}
+{% block description %}{{ p.short_description|default:p.name }}{% endblock %}
+{% block content %}<div class="container">
+  <div class="pdp">
+    <div class="gallery">{% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}">{% else %}<span style="color:var(--ink-300)">{% icon p.category.icon|default:"box" 140 %}</span>{% endif %}</div>
+    <div class="buy">
+      <nav class="breadcrumb"><a href="{% url 'store:home' %}">Início</a> / {% if p.category %}<a href="{% url 'store:category' p.category.slug %}">{{ p.category.name }}</a> /{% endif %} <span>{{ p.sku }}</span></nav>
+      <div class="eyebrow">{{ p.brand }}</div>
+      <h1 style="font-size:clamp(1.5rem,2.6vw,2.1rem)">{{ p.name }}</h1>
+      {% if p.short_description %}<p class="muted">{{ p.short_description }}</p>{% endif %}
+      <div style="margin-top:1.25rem">{% if p.on_sale %}<span class="price-old">{{ p.erp_price|brl }}</span> <span class="badge b-sale">Oferta do site</span>{% endif %}
+        <div class="price">{{ p.price|brl }}{% if p.unit != "UN" %} <small>/ {{ p.unit|lower }}</small>{% endif %}</div>
+        <span class="small muted">no Pix ou cartão · condições confirmadas pela loja</span></div>
+      {% if p.unit != "SV" %}<div class="stock-line"><span class="badge b-{{ p.avail.state }}">{{ p.avail.label }}</span>
+        <span class="muted">{% if p.avail.as_of %}Estoque conferido {{ p.avail.as_of|timesince }} atrás{% else %}Fale com a loja para confirmar{% endif %}</span></div>{% else %}<div class="stock-line">{% icon "wrench" 18 %}<span>Serviço agendado após contato da nossa equipe técnica.</span></div>{% endif %}
+      <form method="post" action="{% url 'store:cart_add' p.id %}" class="row wrap">{% csrf_token %}
+        <div class="qty" data-qty><button type="button" data-step="-1" aria-label="Diminuir">−</button><input type="number" name="quantity" value="1" min="1" max="{% if p.avail.available %}{{ p.avail.available|qty }}{% else %}99{% endif %}" aria-label="Quantidade"><button type="button" data-step="1" aria-label="Aumentar">+</button></div>
+        <button class="btn btn-primary btn-lg" style="flex:1" {% if p.unit != "SV" and not p.avail.can_sell %}disabled{% endif %}>{% icon "cart" 18 %} Adicionar ao carrinho</button>
+      </form>
+      <div class="note">{% icon "shield" 18 %}<span>Seu pedido reserva o item por um período e é confirmado pela equipe após conferência no estoque físico.</span></div>
+      <dl class="specs"><dt>Código</dt><dd class="mono">{{ p.sku }}</dd>{% if p.barcode %}<dt>EAN</dt><dd class="mono">{{ p.barcode }}</dd>{% endif %}<dt>Unidade</dt><dd>{{ p.unit }}</dd>{% if p.category %}<dt>Categoria</dt><dd>{{ p.category.name }}</dd>{% endif %}</dl>
+    </div>
+  </div>
+  {% if p.description %}<section class="card card-pad" style="margin-bottom:2rem"><h2>Descrição</h2>{{ p.description|linebreaks }}</section>{% endif %}
+  {% if related %}<section class="section" style="padding-top:1rem"><div class="section-head"><h2>Você também pode precisar</h2></div><div class="products">{% for p in related %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
+</div>{% endblock %}
